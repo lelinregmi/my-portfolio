@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useState, useEffect, useCallback, useRef } from "react";
 import heroBg from "@/assets/hero-bg.jpg";
-import profileImg from "@/assets/lelin-profile.jpg";
+import profileImg from "@/assets/lelin-profile.jpeg";
 import { ArrowDown } from "lucide-react";
 
 const roles = ["Computer Engineer", "Web Developer", "AI/ML Learner", "Software Devloper"];
