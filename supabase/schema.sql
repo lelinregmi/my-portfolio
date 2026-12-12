@@ -88,6 +88,8 @@ alter table public.blogs
 alter table public.blogs
   add column if not exists backlink_url text;
 
+notify pgrst, 'reload schema';
+
 create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   title text not null,
