@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase, supabaseConfigError } from "@/lib/supabase";
 import { subjectIdFromName } from "@/lib/subjects";
+import { isBacklinkColumnUnavailable } from "@/lib/publicContent";
 
 type ContentSection = "notes" | "blogs" | "projects" | "subjects";
 
@@ -419,10 +420,22 @@ const AdminPage = () => {
         image_path: uploadedImagePath ?? (form.removeImage ? null : form.imagePath),
         published: form.published,
       };
-      const result = form.id
+      let result = form.id
         ? await supabase.from("blogs").update(payload).eq("id", form.id)
         : await supabase.from("blogs").insert(payload);
-      saveError = result.error;
+      if (isBacklinkColumnUnavailable(result.error)) {
+        if (form.backlink_url.trim()) {
+          saveError = {
+            message: "Apply the Supabase backlink migration before saving a backlink URL.",
+          };
+        } else {
+          const { backlink_url: _backlinkUrl, ...legacyPayload } = payload;
+          result = form.id
+            ? await supabase.from("blogs").update(legacyPayload).eq("id", form.id)
+            : await supabase.from("blogs").insert(legacyPayload);
+        }
+      }
+      if (!saveError) saveError = result.error;
     } else {
       const payload = {
         title: form.title.trim(),

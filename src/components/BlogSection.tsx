@@ -3,7 +3,7 @@ import { Calendar, ArrowRight, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
-import { defaultPosts, type BlogPost } from "@/lib/publicContent";
+import { defaultPosts, isBacklinkColumnUnavailable, type BlogPost } from "@/lib/publicContent";
 
 const BlogSection = () => {
   const [posts, setPosts] = useState<BlogPost[]>(supabase ? [] : defaultPosts);
@@ -14,11 +14,21 @@ const BlogSection = () => {
     if (!supabase) return;
 
     const loadPosts = async () => {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from("blogs")
         .select("id, title, date, excerpt, tag, image_path, backlink_url")
         .eq("published", true)
         .order("date", { ascending: false });
+
+      if (isBacklinkColumnUnavailable(error)) {
+        const fallback = await supabase
+          .from("blogs")
+          .select("id, title, date, excerpt, tag, image_path")
+          .eq("published", true)
+          .order("date", { ascending: false });
+        data = fallback.data?.map((post) => ({ ...post, backlink_url: null })) ?? null;
+        error = fallback.error;
+      }
 
       if (error) {
         setLoadError(`Could not load blog posts: ${error.message}`);

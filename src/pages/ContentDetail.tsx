@@ -2,7 +2,13 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Calendar, ExternalLink, Github } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import { defaultPosts, defaultProjects, type BlogPost, type Project } from "@/lib/publicContent";
+import {
+  defaultPosts,
+  defaultProjects,
+  isBacklinkColumnUnavailable,
+  type BlogPost,
+  type Project,
+} from "@/lib/publicContent";
 import { supabase } from "@/lib/supabase";
 
 interface ContentDetailProps {
@@ -42,12 +48,22 @@ const ContentDetail = ({ kind }: ContentDetailProps) => {
       }
 
       if (kind === "blog") {
-        const { data, error } = await supabase
+        let { data, error } = await supabase
           .from("blogs")
           .select("id, title, date, excerpt, tag, image_path, backlink_url")
           .eq("id", contentId ?? "")
           .eq("published", true)
           .maybeSingle();
+        if (isBacklinkColumnUnavailable(error)) {
+          const fallback = await supabase
+            .from("blogs")
+            .select("id, title, date, excerpt, tag, image_path")
+            .eq("id", contentId ?? "")
+            .eq("published", true)
+            .maybeSingle();
+          data = fallback.data ? { ...fallback.data, backlink_url: null } : null;
+          error = fallback.error;
+        }
         if (!active) return;
         if (error) {
           setLoadError(`Could not load blog post: ${error.message}`);

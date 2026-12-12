@@ -8,6 +8,17 @@ export interface BlogPost {
   backlink_url?: string | null;
 }
 
+export const isBacklinkColumnUnavailable = (
+  error: { code?: string; message?: string } | null,
+) =>
+  Boolean(
+    error &&
+      /backlink_url/i.test(error.message ?? "") &&
+      (error.code === "42703" ||
+        error.code === "PGRST204" ||
+        /does not exist|schema cache|could not find/i.test(error.message ?? "")),
+  );
+
 export const defaultPosts: BlogPost[] = [
   {
     id: "pagal-basti",
