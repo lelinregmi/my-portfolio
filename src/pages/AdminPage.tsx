@@ -31,6 +31,7 @@ interface ContentItem {
   description?: string;
   github_url?: string | null;
   live_url?: string | null;
+  backlink_url?: string | null;
   image_path?: string | null;
   video_path?: string | null;
   name?: string;
@@ -59,6 +60,7 @@ interface ContentForm {
   description: string;
   github_url: string;
   live_url: string;
+  backlink_url: string;
   published: boolean;
 }
 
@@ -85,6 +87,7 @@ const emptyForm: ContentForm = {
   description: "",
   github_url: "",
   live_url: "",
+  backlink_url: "",
   published: true,
 };
 
@@ -268,6 +271,7 @@ const AdminPage = () => {
       description: item.description ?? "",
       github_url: item.github_url ?? "",
       live_url: item.live_url ?? "",
+      backlink_url: item.backlink_url ?? "",
     });
     setNotice("");
     setError("");
@@ -411,6 +415,7 @@ const AdminPage = () => {
         date: form.date,
         tag: form.tag.trim(),
         excerpt: form.excerpt.trim(),
+        backlink_url: form.backlink_url.trim() || null,
         image_path: uploadedImagePath ?? (form.removeImage ? null : form.imagePath),
         published: form.published,
       };
@@ -746,6 +751,16 @@ const AdminPage = () => {
                     <label className="block text-sm font-medium text-foreground">
                       Excerpt
                       <Textarea required rows={4} value={form.excerpt} onChange={(event) => updateForm({ excerpt: event.target.value })} className="mt-2" />
+                    </label>
+                    <label className="block text-sm font-medium text-foreground">
+                      Backlink URL (optional)
+                      <Input
+                        type="url"
+                        placeholder="https://example.com/article"
+                        value={form.backlink_url}
+                        onChange={(event) => updateForm({ backlink_url: event.target.value })}
+                        className="mt-2"
+                      />
                     </label>
                     <label className="block text-sm font-medium text-foreground">
                       Blog image (JPEG, PNG, WebP, or GIF; maximum 10 MB)

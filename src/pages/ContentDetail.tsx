@@ -44,7 +44,7 @@ const ContentDetail = ({ kind }: ContentDetailProps) => {
       if (kind === "blog") {
         const { data, error } = await supabase
           .from("blogs")
-          .select("id, title, date, excerpt, tag, image_path")
+          .select("id, title, date, excerpt, tag, image_path, backlink_url")
           .eq("id", contentId ?? "")
           .eq("published", true)
           .maybeSingle();
@@ -75,6 +75,7 @@ const ContentDetail = ({ kind }: ContentDetailProps) => {
           excerpt: data.excerpt,
           tag: data.tag,
           image_url: imageUrl,
+          backlink_url: data.backlink_url,
         });
       } else {
         const { data, error } = await supabase
@@ -165,6 +166,17 @@ const ContentDetail = ({ kind }: ContentDetailProps) => {
                 <div className="whitespace-pre-wrap break-words text-base leading-8 text-muted-foreground">
                   {blog.excerpt}
                 </div>
+                {blog.backlink_url && (
+                  <a
+                    href={blog.backlink_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                  >
+                    Visit backlink
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
               </>
             ) : project ? (
               <>

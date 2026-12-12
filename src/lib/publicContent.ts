@@ -5,6 +5,7 @@ export interface BlogPost {
   excerpt: string;
   tag: string;
   image_url?: string | null;
+  backlink_url?: string | null;
 }
 
 export const defaultPosts: BlogPost[] = [

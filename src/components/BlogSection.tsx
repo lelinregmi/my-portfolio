@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Calendar, ArrowRight } from "lucide-react";
+import { Calendar, ArrowRight, ExternalLink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
@@ -16,7 +16,7 @@ const BlogSection = () => {
     const loadPosts = async () => {
       const { data, error } = await supabase
         .from("blogs")
-        .select("id, title, date, excerpt, tag, image_path")
+        .select("id, title, date, excerpt, tag, image_path, backlink_url")
         .eq("published", true)
         .order("date", { ascending: false });
 
@@ -112,7 +112,21 @@ const BlogSection = () => {
                   <Calendar className="w-3 h-3" />
                   {post.date}
                 </span>
-                <ArrowRight className="w-3 h-3 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                {post.backlink_url ? (
+                  <a
+                    href={post.backlink_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open backlink for ${post.title}`}
+                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    Backlink
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ) : (
+                  <ArrowRight className="w-3 h-3 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                )}
               </div>
             </motion.article>
           ))}
